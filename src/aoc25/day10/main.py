@@ -4,7 +4,7 @@ from pathlib import Path
 from itertools import combinations, product
 import re
 import dataclasses
-
+import numpy as np
 
 INPUT = Path(__file__).parent / "input"
 INPUT = Path(__file__).parent / "example"
@@ -83,28 +83,49 @@ def step2():
     total = 0
     for line in lines:
         line_val = solve_step2(line)
+        return
         print(f"Line value: {line_val}")
         total += line_val
 
 
 def solve_step2(line: Line):
-    presses = [0] * len(line.buttons)
+    button_matrix = np.transpose(np.array(line_to_button_matrix(line)))
+    power_matrix = np.transpose(np.array([line.power]))
 
-    def iter_answers(line: Line):
-        max_power = max(line.power)
-        for presses in product(*(range(0, max_power + 1) for _ in line.buttons)):
-            jotage = [
-                sum(
-                    presses[button_idx] if light_idx in button else 0
-                    for button_idx, button in enumerate(line.buttons)
-                )
-                for light_idx in range(len(line.power))
-            ]
-            if any(jotage[idx] != line.power[idx] for idx in range(len(line.power))):
-                continue
-            yield presses
+    answer_matrix = np.transpose(np.array([[1, 3, 0, 3, 1, 2]]))
 
-    return sorted(sum(presses) for presses in iter_answers(line))[0]
+    print_matrix("button_matrix", button_matrix)
+    print_matrix("answer_matrix", answer_matrix)
+    print_matrix("xx", np.matmul(button_matrix, answer_matrix))
+    print_matrix("power_array", power_matrix)
+
+    least_squares_matrix, *_ = np.linalg.lstsq(button_matrix, power_matrix)
+    print(least_squares_matrix)
+    print_matrix("least_squares_matrix", least_squares_matrix)
+    return 0
+
+
+# Joltage = ButtonMatrix * Buttons
+def line_to_button_matrix(line: Line):
+    x = []
+    for button in line.buttons:
+        button_row = [0] * len(line.power)
+        for ix in button:
+            button_row[ix] = 1
+        x.append(button_row)
+    return x
+
+
+def print_matrix(name, matrix):
+    with np.printoptions(
+        precision=3,
+        suppress=True,
+        linewidth=100,
+        formatter={"all": lambda x: "{:.4g}".format(x)},
+    ):
+        print(name)
+        for row in matrix:
+            print(" ".join(f"{val:8d}" for val in row))
 
 
 if __name__ == "__main__":
