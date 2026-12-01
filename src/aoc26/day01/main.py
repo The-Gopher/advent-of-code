@@ -20,7 +20,9 @@ def step1():
 
 
 def step2():
-    pass
+    count_value = sorted([(count, value) for value, count in Counter(INPUT).items()])
+    top_3 = [int(value) for _, value in count_value[:3]]
+    print(prod(top_3))
 
 
 if __name__ == "__main__":
