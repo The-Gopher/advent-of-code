@@ -1,10 +1,9 @@
 from collections import Counter
+from math import prod
 from pathlib import Path
-from itertools import combinations
+from itertools import combinations, product
 import re
 import dataclasses
-import numpy as np
-from scipy.linalg import lu, inv
 
 
 INPUT = Path(__file__).parent / "input"
@@ -81,38 +80,31 @@ def step2():
         for match in [regex.match(line) for line in INPUT.read_text().splitlines()]
         if match
     ]
+    total = 0
     for line in lines:
-        solve_step2(line)
-        break
+        line_val = solve_step2(line)
+        print(f"Line value: {line_val}")
+        total += line_val
 
 
 def solve_step2(line: Line):
-    button_lights_array = np.array(
-        [
-            [1 if x in group else 0 for x in range(len(line.power))]
-            for group in line.buttons
-        ],
-        dtype=int,
-    ).T
+    presses = [0] * len(line.buttons)
 
-    x = np.array([[1, 3, 0, 3, 1, 2]]).T
+    def iter_answers(line: Line):
+        max_power = max(line.power)
+        for presses in product(*(range(0, max_power + 1) for _ in line.buttons)):
+            jotage = [
+                sum(
+                    presses[button_idx] if light_idx in button else 0
+                    for button_idx, button in enumerate(line.buttons)
+                )
+                for light_idx in range(len(line.power))
+            ]
+            if any(jotage[idx] != line.power[idx] for idx in range(len(line.power))):
+                continue
+            yield presses
 
-    anws_exp = np.array(line.power, dtype=int)
-    anws_act = np.matmul(button_lights_array, x)
-
-    for i in range(4):
-        print("|", end=" ")
-        for j in range(6):
-            print(f"{button_lights_array[i,j]:2}", end=" ")
-        print("|", anws_exp[i], "|", anws_act[i])
-
-    print(button_lights_array)
-    print(x)
-
-    print(inv(button_lights_array))
-
-    print(np.matmul(button_lights_array, x))
-    print(anws_exp)
+    return sorted(sum(presses) for presses in iter_answers(line))[0]
 
 
 if __name__ == "__main__":
