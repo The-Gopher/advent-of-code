@@ -45,8 +45,22 @@ def step1():
         print(expected, run_program(m, program))
 
 
+def reprogram(program: str) -> str:
+    return "".join(
+        sorted(program, key=lambda x: 10 if x == "r" else MAP.find(x), reverse=True)
+    )
+
+
 def step2():
-    pass
+    print(reprogram("vrvbvg"))
+    m = Map(MAP)
+    print(run_program(m, "rvvvbg"))
+    print(run_program(m, "vvvbgr"))
+
+    print(55, run_program(m, reprogram("groovyyoyo")))
+    print(103, run_program(m, reprogram("roygbvroygbvroygbv")))
+
+    print(run_program(m, reprogram(INPUT_FILE.read_text().strip())))
 
 
 if __name__ == "__main__":
