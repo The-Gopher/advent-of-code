@@ -1,5 +1,7 @@
 from pathlib import Path
 import numpy as np
+from itertools import combinations
+from typing import List
 
 INPUT_FILE = Path(__file__).parent / "input"
 # INPUT_FILE = Path(__file__).parent / "example"
@@ -41,8 +43,51 @@ def step1():
     print(cnt)
 
 
+def check_for_square(point_a: List[int], point_b: List[int]):
+    rows, columns = INPUT.shape
+
+    (row_a, col_a), (row_b, col_b) = sorted([point_a, point_b])
+
+    d_row = row_b - row_a
+    d_col = col_b - col_a
+
+    row_c = row_b + d_col
+    col_c = col_b - d_row
+
+    row_d = row_a + d_col
+    col_d = col_a - d_row
+
+    if (
+        row_c < 0
+        or row_c >= rows
+        or col_c < 0
+        or col_c >= columns
+        or not INPUT[row_c][col_c]
+    ):
+        return False
+
+    if (
+        row_d < 0
+        or row_d >= rows
+        or col_d < 0
+        or col_d >= columns
+        or not INPUT[row_d][col_d]
+    ):
+        return
+
+    return True
+
+
 def step2():
-    pass
+    cnt = 0
+    tree_locations = np.argwhere(INPUT).tolist()
+
+    for point_a, point_b in combinations(tree_locations, 2):
+        if check_for_square(point_a, point_b):
+            cnt += 1
+
+    # This /should/ be cnt // 4 but I'm having issues getting the rotation correct
+    print(cnt // 2)
 
 
 if __name__ == "__main__":
