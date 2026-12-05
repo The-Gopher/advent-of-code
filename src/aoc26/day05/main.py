@@ -1,3 +1,4 @@
+from os import access
 from pathlib import Path
 from collections import Counter
 from typing import Dict, Callable, List
@@ -80,7 +81,26 @@ def step1():
 
 
 def step2():
-    pass
+    to_explore = ["0"]
+    accessable = set()
+
+    while to_explore:
+        value = to_explore.pop()
+        accessable.add(value)
+
+        for fn in INPUT.values():
+            value2 = fn(value)
+            if value == value2:
+                pass
+            elif len(value2) >= 4:
+                pass
+            elif value2 in accessable:
+                pass
+            elif value2 in to_explore:
+                pass
+            else:
+                to_explore.append(value2)
+    print(sum(int(x) for x in accessable))
 
 
 if __name__ == "__main__":
